@@ -3,5 +3,5 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  base: '/enf1/',
+  base: process.env.GITHUB_ACTIONS ? '/enf1/' : '/',
 });
