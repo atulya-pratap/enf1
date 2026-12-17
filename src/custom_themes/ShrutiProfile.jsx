@@ -1,19 +1,68 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { flushSync } from 'react-dom';
+import ReadMoreText from '../ReadMoreText.jsx';
 import './ShrutiProfile.css';
 
 const SHRUTI_FONTS =
-  'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@500..700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@500..700&family=Playfair+Display:ital,wght@0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap';
 
 const DEFAULT_ID_CODE = '2c3eaf59-be86-482a-94c3-88225295259e';
 const NICK_REASON_MAX = 200;
 
-const SK = [
-  [[[6, 66], [30, 40], [54, 54], [82, 24], [106, 42], [134, 14]], [3, 5]],
-  [[[8, 28], [34, 62], [62, 34], [90, 66], [118, 26], [142, 52]], [2, 4]],
-  [[[6, 22], [30, 30], [54, 34], [78, 44], [84, 68], [118, 72], [124, 48], [78, 44]], [0, 5]],
-  [[[10, 70], [40, 38], [70, 66], [40, 38], [88, 20], [120, 34], [138, 10]], [1, 4]],
-  [[[8, 56], [28, 36], [52, 24], [80, 22], [108, 32], [130, 52]], [2, 4]],
+const MISS_FRIENDS = [
+  {
+    key: 'saniya',
+    label: 'Saniya',
+    match: /\bsaniya\b/i,
+    initials: 'SB',
+    fallbackPhoto: 'https://imgh.in/host/jznn63',
+    color: 'var(--rose)',
+  },
+  {
+    key: 'samridhi',
+    label: 'Samridhi',
+    match: /\bsamridhi\b/i,
+    initials: 'SS',
+    fallbackPhoto: null,
+    color: 'var(--vio)',
+  },
+  {
+    key: 'anamika',
+    label: 'Anamika',
+    match: /\banamika\b/i,
+    initials: 'AN',
+    fallbackPhoto: null,
+    color: 'var(--amb)',
+  },
+  {
+    key: 'manali',
+    label: 'Manali',
+    match: /\bmanali\b/i,
+    initials: 'MN',
+    fallbackPhoto: null,
+    color: 'var(--teal)',
+  },
 ];
+
+const NICK_SKIES = [
+  { pts: [[6, 66], [30, 40], [54, 54], [82, 24], [106, 42], [134, 14]], big: [3, 5] },
+  { pts: [[8, 28], [34, 62], [62, 34], [90, 66], [118, 26], [142, 52]], big: [2, 4] },
+  { pts: [[6, 22], [30, 30], [54, 34], [78, 44], [84, 68], [118, 72], [124, 48], [78, 44]], big: [0, 5] },
+  { pts: [[10, 70], [40, 38], [70, 66], [40, 38], [88, 20], [120, 34], [138, 10]], big: [1, 4] },
+  { pts: [[8, 56], [28, 36], [52, 24], [80, 22], [108, 32], [130, 52]], big: [2, 4] },
+];
+
+const pickSky = (id) => {
+  const key = String(id);
+  let sum = 0;
+  for (let i = 0; i < key.length; i += 1) sum += key.charCodeAt(i);
+  return NICK_SKIES[sum % NICK_SKIES.length];
+};
+
+const sparklePath = (x, y, r = 6) => {
+  const k = r * 0.3;
+  return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`;
+};
 
 const VIBES = [
   [
@@ -89,29 +138,33 @@ const parseInstagram = (raw) => {
   return { handle: `@${handle}`, url: `https://instagram.com/${encodeURIComponent(handle)}` };
 };
 
-const yid = (s) => {
-  const str = clean(s);
-  if (!str) return '';
-  const m = str.match(
-    /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/
+const extractYouTubeId = (raw) => {
+  const s = clean(raw);
+  if (!s) return null;
+  const m = s.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|v\/|shorts\/))([A-Za-z0-9_-]{11})/
   );
-  return m ? m[1] : /^[\w-]{11}$/.test(str) ? str : '';
+  if (m) return m[1];
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  return null;
 };
 
-const ytime = (s) => {
-  const str = clean(s);
-  if (!str) return 0;
-  if (/^\d+$/.test(str)) return +str;
-  const p = str.split(':').map(Number);
-  return p.length < 2 || p.length > 3 || p.some(Number.isNaN)
-    ? 0
-    : p.reduce((a, b) => a * 60 + b, 0);
+const parseYtTime = (raw) => {
+  const s = clean(raw);
+  if (!s) return 0;
+  if (/^\d+$/.test(s)) return parseInt(s, 10);
+  const parts = s.split(':').map((p) => parseInt(p.trim(), 10));
+  if (parts.some((n) => Number.isNaN(n))) return 0;
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return 0;
 };
 
-const spkPath = (x, y) => {
-  const r = 6;
-  const k = 1.8;
-  return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`;
+const fmtTime = (sec) => {
+  const s = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}:${rem < 10 ? '0' : ''}${rem}`;
 };
 
 const splitItems = (raw) =>
@@ -247,6 +300,7 @@ const burstAt = (rect, symbols, count) => {
 
 export default function ShrutiProfile({
   person,
+  students = [],
   index,
   total,
   theme,
@@ -267,6 +321,7 @@ export default function ShrutiProfile({
   onSendMessage,
   onToggleTheme,
   onOpenMyProfile,
+  onOpenStudent,
   onOpenVault,
   onOpenExclusive,
   onOpenInbox,
@@ -280,6 +335,9 @@ export default function ShrutiProfile({
   const avatarRef = useRef(null);
   const likeBtnRef = useRef(null);
   const userMenuRef = useRef(null);
+  const noteInputRef = useRef(null);
+  const nickInputRef = useRef(null);
+  const msgInputRef = useRef(null);
   const singleTapTimerRef = useRef(null);
   const lastAvatarTapRef = useRef(0);
   const vibeStepRef = useRef({});
@@ -287,24 +345,44 @@ export default function ShrutiProfile({
   const [scrollScale, setScrollScale] = useState(0);
   const [imgFailed, setImgFailed] = useState(false);
   const [topPfpBad, setTopPfpBad] = useState(false);
+  const [badFriendPhotos, setBadFriendPhotos] = useState({});
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [bigHeartKey, setBigHeartKey] = useState(0);
   const [copied, setCopied] = useState(false);
-
-  const [vibeMsg, setVibeMsg] = useState('Sending you all the love 💙');
-  const [nickText, setNickText] = useState('');
-  const [nickWhy, setNickWhy] = useState('');
-  const [savingNick, setSavingNick] = useState(false);
-  const [nickFeedback, setNickFeedback] = useState(null);
-
-  const [composerMode, setComposerMode] = useState('note');
-  const [noteText, setNoteText] = useState('');
-  const [msgText, setMsgText] = useState('');
-  const [savingNote, setSavingNote] = useState(false);
-  const [sendingMsg, setSendingMsg] = useState(false);
-  const [noteFeedback, setNoteFeedback] = useState(null);
   const [likeHint, setLikeHint] = useState('');
+  const [vibeMsg, setVibeMsg] = useState('Sending you all the love 💙');
+
+  // YouTube inline player state (matches StudentProfile.jsx)
+  const ytVideoId = useMemo(() => extractYouTubeId(person?.yt_link), [person?.yt_link]);
+  const startSec = useMemo(() => {
+    const parsed = parseYtTime(person?.yt_time);
+    return parsed > 0 ? parsed : ytVideoId ? 0 : 30;
+  }, [person?.yt_time, ytVideoId]);
+  const defaultDur = Math.max(210, startSec + 60);
+  const favSong = clean(person?.favourite_song);
+  const songLabel = favSong || (ytVideoId ? 'Favourite Track' : '');
+
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [songStatus, setSongStatus] = useState('');
+  const [songPos, setSongPos] = useState(startSec);
+  const [songDur, setSongDur] = useState(defaultDur);
+  const ytPlayerRef = useRef(null);
+  const ytReadyRef = useRef(false);
+  const pendingPlayRef = useRef(false);
+  const startedOnceRef = useRef(false);
+
+  // Composer state (exact match to StudentProfile.jsx)
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [composerMode, setComposerMode] = useState(null);
+  const [nicknameInput, setNicknameInput] = useState('');
+  const [nicknameReason, setNicknameReason] = useState('');
+  const [savingNickname, setSavingNickname] = useState(false);
+  const [noteText, setNoteText] = useState('');
+  const [savingNote, setSavingNote] = useState(false);
+  const [messageText, setMessageText] = useState('');
+  const [sendingMessage, setSendingMessage] = useState(false);
+  const [composerFeedback, setComposerFeedback] = useState(null);
 
   const studentKey = clean(person?.id ?? person?.name ?? 'shruti');
   const isViewingSelf = Boolean(currentUser && String(currentUser.id) === String(person?.id));
@@ -329,20 +407,26 @@ export default function ShrutiProfile({
     setUserMenuOpen(false);
     setBigHeartKey(0);
     setCopied(false);
-    setVibeMsg('Sending you all the love 💙');
-    setNickText('');
-    setNickWhy('');
-    setNickFeedback(null);
-    setNoteText('');
-    setMsgText('');
-    setNoteFeedback(null);
     setLikeHint('');
-    setComposerMode('note');
+    setVibeMsg('Sending you all the love 💙');
+    setIsPlaying(false);
+    setSongPos(startSec);
+    setSongDur(defaultDur);
+    setSongStatus(songLabel ? `Paused • ${songLabel}` : '');
+    setComposerOpen(false);
+    setComposerMode(null);
+    setNicknameInput('');
+    setNicknameReason('');
+    setNoteText('');
+    setMessageText('');
+    setComposerFeedback(null);
+    pendingPlayRef.current = false;
+    startedOnceRef.current = false;
     vibeStepRef.current = {};
     return () => {
       if (singleTapTimerRef.current) clearTimeout(singleTapTimerRef.current);
     };
-  }, [studentKey]);
+  }, [studentKey, songLabel, startSec, defaultDur]);
 
   useEffect(() => {
     let raf = 0;
@@ -390,6 +474,160 @@ export default function ShrutiProfile({
     return () => window.removeEventListener('keydown', onKey);
   }, [lightboxOpen, userMenuOpen, onBack, onStep, total]);
 
+  // YouTube IFrame API setup for inline song playback
+  useEffect(() => {
+    if (!ytVideoId) return undefined;
+
+    let cancelled = false;
+    let pollId = 0;
+
+    const initPlayer = () => {
+      if (cancelled || ytPlayerRef.current) return;
+      const mountEl = document.getElementById('st-yt-player');
+      if (!window.YT || !window.YT.Player || !mountEl) return;
+
+      ytPlayerRef.current = new window.YT.Player('st-yt-player', {
+        videoId: ytVideoId,
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          modestbranding: 1,
+          rel: 0,
+          playsinline: 1,
+          start: startSec,
+        },
+        events: {
+          onReady: () => {
+            if (cancelled) return;
+            ytReadyRef.current = true;
+            const d = ytPlayerRef.current.getDuration();
+            if (d > 0) setSongDur(d);
+            if (pendingPlayRef.current) {
+              pendingPlayRef.current = false;
+              startedOnceRef.current = true;
+              ytPlayerRef.current.seekTo(startSec, true);
+              ytPlayerRef.current.playVideo();
+            }
+          },
+          onStateChange: (e) => {
+            if (cancelled) return;
+            if (e.data === window.YT.PlayerState.PLAYING) {
+              setIsPlaying(true);
+              setSongStatus(`Playing • ${songLabel}`);
+            } else if (e.data === window.YT.PlayerState.PAUSED) {
+              setIsPlaying(false);
+              setSongStatus(`Paused • ${songLabel}`);
+            } else if (e.data === window.YT.PlayerState.BUFFERING) {
+              setSongStatus(`Loading… • ${songLabel}`);
+            } else if (e.data === window.YT.PlayerState.ENDED) {
+              setIsPlaying(false);
+              setSongPos(startSec);
+              setSongStatus(`Paused • ${songLabel}`);
+            }
+          },
+          onError: () => {
+            if (cancelled) return;
+            setIsPlaying(false);
+            setSongStatus('Stream blocked on embed');
+          },
+        },
+      });
+    };
+
+    if (window.YT && window.YT.Player) {
+      initPlayer();
+    } else {
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof prevReady === 'function') {
+          try {
+            prevReady();
+          } catch {}
+        }
+        initPlayer();
+      };
+      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+      }
+      pollId = window.setInterval(() => {
+        if (window.YT && window.YT.Player) {
+          window.clearInterval(pollId);
+          initPlayer();
+        }
+      }, 250);
+    }
+
+    return () => {
+      cancelled = true;
+      if (pollId) window.clearInterval(pollId);
+      try {
+        ytPlayerRef.current?.destroy?.();
+      } catch {}
+      ytPlayerRef.current = null;
+      ytReadyRef.current = false;
+    };
+  }, [ytVideoId, startSec, songLabel]);
+
+  useEffect(() => {
+    if (!isPlaying) return undefined;
+    const id = window.setInterval(() => {
+      if (ytVideoId && ytReadyRef.current && ytPlayerRef.current?.getCurrentTime) {
+        setSongPos(ytPlayerRef.current.getCurrentTime());
+        const d = ytPlayerRef.current.getDuration();
+        if (d > 0) setSongDur(d);
+      } else {
+        setSongPos((prev) => (prev + 0.25 >= songDur ? 0 : prev + 0.25));
+      }
+    }, 250);
+    return () => clearInterval(id);
+  }, [isPlaying, ytVideoId, songDur]);
+
+  const handleTogglePlay = () => {
+    if (ytVideoId) {
+      if (!ytReadyRef.current || !ytPlayerRef.current) {
+        pendingPlayRef.current = !pendingPlayRef.current;
+        setSongStatus(pendingPlayRef.current ? `Loading… • ${songLabel}` : `Paused • ${songLabel}`);
+        return;
+      }
+      const st = ytPlayerRef.current.getPlayerState();
+      if (st === window.YT.PlayerState.PLAYING) {
+        ytPlayerRef.current.pauseVideo();
+      } else {
+        if (!startedOnceRef.current) {
+          startedOnceRef.current = true;
+          ytPlayerRef.current.seekTo(startSec, true);
+        }
+        ytPlayerRef.current.playVideo();
+      }
+      return;
+    }
+
+    setIsPlaying((prev) => {
+      const next = !prev;
+      setSongStatus(`${next ? 'Playing' : 'Paused'} • ${songLabel}`);
+      return next;
+    });
+  };
+
+  const handleTrackSeek = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const target = ratio * songDur;
+    setSongPos(target);
+    if (ytVideoId && ytReadyRef.current && ytPlayerRef.current) {
+      startedOnceRef.current = true;
+      ytPlayerRef.current.seekTo(target, true);
+      ytPlayerRef.current.playVideo();
+    } else {
+      setIsPlaying(true);
+      setSongStatus(`Playing • ${songLabel}`);
+    }
+  };
+
   const studentWorks = useMemo(
     () => submissions.filter((item) => String(item.student_id) === String(person?.id)),
     [submissions, person?.id]
@@ -413,6 +651,21 @@ export default function ShrutiProfile({
   const studentNotes = useMemo(
     () => notes.filter((n) => String(n.target_student_id) === String(person?.id)),
     [notes, person?.id]
+  );
+
+  const missFriendProfiles = useMemo(
+    () =>
+      MISS_FRIENDS.map((f) => {
+        const matched = students.find((s) => f.match.test(clean(s?.name)));
+        const photo = (matched && getPhotoUrl(matched)) || f.fallbackPhoto;
+        return {
+          ...f,
+          student: matched || null,
+          displayName: matched?.name || f.label,
+          photo,
+        };
+      }),
+    [students]
   );
 
   const fullName = clean(person?.name) || 'Shruti Agrahari';
@@ -454,7 +707,6 @@ export default function ShrutiProfile({
   const favSubject = clean(person?.favourite_subject);
   const favMovie = clean(person?.favourite_movie);
   const favBook = clean(person?.favourite_book);
-  const favSong = clean(person?.favourite_song);
   const favQuote = clean(person?.favourite_quote).replace(/^[“"]|[”"]$/g, '');
   const hiddenTalent = clean(person?.hidden_talent);
 
@@ -468,11 +720,9 @@ export default function ShrutiProfile({
   const extraTitle = clean(person?.anything_else);
   const extraBriefParts = parseLastPageBrief(person?.anything_else_brief);
 
-  const videoId = yid(person?.yt_link);
-  const videoSec = ytime(person?.yt_time);
-  const songHref = videoId
-    ? `https://www.youtube.com/watch?v=${videoId}${videoSec ? `&t=${videoSec}s` : ''}`
-    : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${favSong || 'Be Intehaan'} song`)}`;
+  const directYtUrl =
+    clean(person?.yt_link) ||
+    `https://www.youtube.com/results?search_query=${encodeURIComponent(`${songLabel || 'Be Intehaan'} song`)}`;
 
   const idCode = String(person?.id) === '48' ? DEFAULT_ID_CODE : `JNV-VNS-2025-${person?.id}`;
 
@@ -550,71 +800,90 @@ export default function ShrutiProfile({
     onSendVibe?.(person.id, v[0]);
   };
 
-  const handleNickSubmit = async (e) => {
-    e.preventDefault();
-    const t = nickText.trim().slice(0, 40);
-    const w = nickWhy.replace(/\s+/g, ' ').trim().slice(0, NICK_REASON_MAX);
-    if (!t || savingNick) return;
-    if (!currentUser) {
-      onOpenLogin?.();
-      return;
-    }
-    setSavingNick(true);
-    setNickFeedback(null);
-    try {
-      await onAddNickname?.(person.id, t, w);
-      setNickText('');
-      setNickWhy('');
-      setNickFeedback({
-        type: 'ok',
-        text: w ? 'Nickname and its story added anonymously! ✦' : 'Nickname added anonymously! 🏷️',
-      });
-    } catch (err) {
-      setNickFeedback({ type: 'err', text: err?.message || 'Could not add nickname.' });
-    } finally {
-      setSavingNick(false);
+  const handleSelectComposerMode = (mode) => {
+    setComposerFeedback(null);
+    flushSync(() => {
+      setComposerMode(mode);
+    });
+    if (mode === 'note') {
+      noteInputRef.current?.focus();
+    } else if (mode === 'nickname') {
+      nickInputRef.current?.focus();
+    } else if (mode === 'message') {
+      msgInputRef.current?.focus();
     }
   };
 
-  const handleNoteSubmit = async (e) => {
+  const handleNicknameSubmit = async (e) => {
     e.preventDefault();
-    const t = noteText.trim().slice(0, 280);
-    if (!t || savingNote) return;
-    if (!currentUser) {
-      onOpenLogin?.();
-      return;
-    }
-    setSavingNote(true);
-    setNoteFeedback(null);
+    const trimmed = nicknameInput.trim();
+    const reason = nicknameReason.replace(/\s+/g, ' ').trim().slice(0, NICK_REASON_MAX);
+    if (!currentUser || !trimmed || savingNickname) return;
+
+    setSavingNickname(true);
+    setComposerFeedback(null);
     try {
-      await onAddNote?.(person.id, t);
-      setNoteText('');
-      setNoteFeedback({ type: 'ok', text: 'Note posted to wall! ✨' });
+      await onAddNickname?.(person.id, trimmed, reason);
+      setNicknameInput('');
+      setNicknameReason('');
+      setComposerFeedback({
+        type: 'ok',
+        text: reason
+          ? 'Nickname and its story added anonymously! 🏷️'
+          : 'Nickname added anonymously! 🏷️',
+      });
     } catch (err) {
-      setNoteFeedback({ type: 'err', text: err?.message || 'Could not post note.' });
+      setComposerFeedback({
+        type: 'err',
+        text: err?.message || 'Could not add nickname.',
+      });
+    } finally {
+      setSavingNickname(false);
+    }
+  };
+
+  const handleAddNote = async (e) => {
+    e.preventDefault();
+    const trimmed = noteText.trim();
+    if (!currentUser || !trimmed || savingNote) return;
+
+    setSavingNote(true);
+    setComposerFeedback(null);
+    try {
+      await onAddNote?.(person.id, trimmed);
+      setNoteText('');
+      setComposerFeedback({ type: 'ok', text: 'Note posted to wall! ✨' });
+    } catch (err) {
+      setComposerFeedback({
+        type: 'err',
+        text: err?.message || 'Could not post note.',
+      });
     } finally {
       setSavingNote(false);
     }
   };
 
-  const handleMsgSubmit = async (e) => {
+  const handleSendMessageSubmit = async (e) => {
     e.preventDefault();
-    const t = msgText.trim().slice(0, 1000);
-    if (!t || sendingMsg) return;
-    if (!currentUser) {
-      onOpenLogin?.();
-      return;
-    }
-    setSendingMsg(true);
-    setNoteFeedback(null);
+    const trimmed = messageText.trim();
+    if (!currentUser || !trimmed || sendingMessage) return;
+
+    setSendingMessage(true);
+    setComposerFeedback(null);
     try {
-      await onSendMessage?.(person.id, t);
-      setMsgText('');
-      setNoteFeedback({ type: 'ok', text: `Private message sent to ${firstName}’s Inbox! 📩` });
+      await onSendMessage?.(person.id, trimmed);
+      setMessageText('');
+      setComposerFeedback({
+        type: 'ok',
+        text: `Private message sent to ${firstName}'s Inbox! 📩`,
+      });
     } catch (err) {
-      setNoteFeedback({ type: 'err', text: err?.message || 'Could not send message.' });
+      setComposerFeedback({
+        type: 'err',
+        text: err?.message || 'Could not send message.',
+      });
     } finally {
-      setSendingMsg(false);
+      setSendingMessage(false);
     }
   };
 
@@ -627,7 +896,15 @@ export default function ShrutiProfile({
 
   const hasFutureSection = Boolean(futureGoal || achievements);
   const hasLittleLoves = Boolean(
-    hobbies.length || interests.length || favSubject || favMovie || favBook || favSong || favQuote || hiddenTalent
+    hobbies.length ||
+      interests.length ||
+      favSubject ||
+      favMovie ||
+      favBook ||
+      favSong ||
+      ytVideoId ||
+      favQuote ||
+      hiddenTalent
   );
   const hasDiaries = Boolean(
     navMeans || memories.length || willMiss || teachers.length || changedData.items.length
@@ -767,7 +1044,7 @@ export default function ShrutiProfile({
                       className="st-dd-item"
                       onClick={() => {
                         setUserMenuOpen(false);
-                        onOpenVault?.(currentUser.isTeacher ? 'edit' : 'edit');
+                        onOpenVault?.('edit');
                       }}
                     >
                       <span className="st-dd-ico">✍️</span>
@@ -1084,18 +1361,74 @@ export default function ShrutiProfile({
               </div>
             )}
 
-            {(favSong || videoId) && (
-              <div className="st-c st-song">
-                <div className="st-vin" aria-hidden="true">
-                  <i />
+            {(favSong || ytVideoId) && (
+              <div className={`st-c st-song ${isPlaying ? 'playing' : ''}`}>
+                <div className="st-song-top">
+                  <div className="st-vin" aria-hidden="true">
+                    <i />
+                  </div>
+                  <div className="st-song-info">
+                    <p className="st-k">Favourite song</p>
+                    <p className="st-v">{capFirst(songLabel)}</p>
+                    <div className="st-song-sub">
+                      {songStatus || `Paused • ${capFirst(songLabel)}`}
+                      {' · '}
+                      <a href={directYtUrl} target="_blank" rel="noopener noreferrer">
+                        YouTube ↗
+                      </a>
+                    </div>
+                  </div>
+                  <div className="st-song-ctrl">
+                    <div className="st-eq" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                      <span />
+                    </div>
+                    <button
+                      className="st-play-btn"
+                      type="button"
+                      onClick={handleTogglePlay}
+                      aria-label={`Play or pause ${songLabel}`}
+                    >
+                      {isPlaying ? (
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" />
+                        </svg>
+                      ) : (
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M8 5.5v13l11-6.5z" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
                 </div>
-                <div>
-                  <p className="st-k">Favourite song</p>
-                  <p className="st-v">{capFirst(favSong) || 'Favourite Track'}</p>
+
+                <div className="st-song-bar-row">
+                  <span className="st-song-time">{fmtTime(songPos)}</span>
+                  <div
+                    className="st-song-track"
+                    role="slider"
+                    aria-label="Song progress"
+                    aria-valuenow={Math.round(songPos)}
+                    tabIndex={0}
+                    onClick={handleTrackSeek}
+                  >
+                    <div
+                      className="st-song-fill"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, (songPos / Math.max(1, songDur)) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                  <span className="st-song-time tot">{fmtTime(songDur)}</span>
                 </div>
-                <a className="st-go" href={songHref} target="_blank" rel="noopener noreferrer">
-                  ▶ Listen
-                </a>
+
+                {ytVideoId && (
+                  <div className="st-yt-hidden">
+                    <div id="st-yt-player" />
+                  </div>
+                )}
               </div>
             )}
 
@@ -1154,13 +1487,59 @@ export default function ShrutiProfile({
               <div className="st-c">
                 <p className="st-k">What I will miss</p>
                 <div className="st-fr">
-                  <i>
-                    <b style={{ '--cc': 'var(--rose)' }} />
-                    <b style={{ '--cc': 'var(--vio)' }} />
-                    <b style={{ '--cc': 'var(--amb)' }} />
-                    <b style={{ '--cc': 'var(--teal)' }} />
-                  </i>
+                  <div className="st-fr-avs">
+                    {missFriendProfiles.map((fr) => {
+                      const showImg = Boolean(fr.photo && !badFriendPhotos[fr.key]);
+                      return (
+                        <button
+                          key={fr.key}
+                          type="button"
+                          className="st-fr-av"
+                          style={{ '--cc': fr.color }}
+                          title={fr.displayName}
+                          aria-label={`Open ${fr.displayName}'s profile`}
+                          onClick={() => fr.student && onOpenStudent?.(fr.student)}
+                        >
+                          {showImg ? (
+                            <img
+                              src={fr.photo}
+                              alt={fr.displayName}
+                              onError={() =>
+                                setBadFriendPhotos((prev) => ({ ...prev, [fr.key]: true }))
+                              }
+                            />
+                          ) : (
+                            <span>{fr.initials}</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                   <p className="st-hw">{willMiss}</p>
+                </div>
+
+                <div className="st-fr-names">
+                  {missFriendProfiles.map((fr) => {
+                    const showImg = Boolean(fr.photo && !badFriendPhotos[fr.key]);
+                    return (
+                      <button
+                        key={fr.key}
+                        type="button"
+                        className="st-fr-pill"
+                        style={{ '--cc': fr.color }}
+                        onClick={() => fr.student && onOpenStudent?.(fr.student)}
+                      >
+                        <i>
+                          {showImg ? (
+                            <img src={fr.photo} alt="" />
+                          ) : (
+                            <span>{fr.initials.charAt(0)}</span>
+                          )}
+                        </i>
+                        <span>{fr.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -1215,9 +1594,7 @@ export default function ShrutiProfile({
             <h2>Published in The Chronicle</h2>
             {studentWorks.map((k) => (
               <div className="st-c st-nn" key={k.id}>
-                <p className="st-k">
-                  {[k.section, k.category].filter(Boolean).join(' · ')}
-                </p>
+                <p className="st-k">{[k.section, k.category].filter(Boolean).join(' · ')}</p>
                 {k.title && <p className="st-v">{k.title}</p>}
                 {k.image_url && (
                   <img className="st-work-img" src={k.image_url} alt={k.title || 'Submission'} />
@@ -1230,136 +1607,96 @@ export default function ShrutiProfile({
           </div>
         )}
 
-        {/* Nicknames */}
-        <h2>Nicknames</h2>
-        <p className="st-ni-intro">What the batch calls {firstName}, and why.</p>
+        {/* Nicknames Section (Same as StudentProfile.jsx & StudentProfile.css) */}
+        {studentNicknames.length > 0 && (
+          <section>
+            <h2>Nicknames</h2>
+            <p className="sp-nick-intro">What the batch calls {firstName}, and why.</p>
 
-        {nicknameStories.length > 0 && (
-          <div className="st-ng">
-            {nicknameStories.map((n, idx) => {
-              const idStr = String(n.id);
-              let sum = 0;
-              for (let j = 0; j < idStr.length; j += 1) sum += idStr.charCodeAt(j);
-              const k = SK[sum % SK.length];
-              const pts = k[0];
-              return (
-                <article className="st-c st-ns" key={n.id}>
-                  <div className="st-nh">
-                    <h3 className="st-nm2">{n.nickname}</h3>
-                    <span className="st-nsk">
-                      <svg viewBox="0 0 150 90" aria-hidden="true">
-                        <polyline points={pts.map((q) => q.join(',')).join(' ')} />
-                        {pts.map((q, m) =>
-                          k[1].indexOf(m) > -1 ? (
-                            <path
-                              key={m}
-                              className="st-sq"
-                              style={{ animationDelay: `${(idx + m) * 0.8}s` }}
-                              d={spkPath(q[0], q[1])}
-                            />
-                          ) : (
-                            <circle key={m} cx={q[0]} cy={q[1]} r="1.9" />
-                          )
+            <div className="sp-nick-wrap">
+              {nicknameStories.length > 0 && (
+                <div className="sp-nick-stories">
+                  {nicknameStories.map((n, i) => {
+                    const sky = pickSky(n.id);
+                    return (
+                      <article className="sp-card sp-nick-item" key={n.id}>
+                        <div className="sp-nick-head">
+                          <h3 className="sp-nick-name">{n.nickname}</h3>
+                          <svg className="sp-nick-sky" viewBox="0 0 150 90" aria-hidden="true">
+                            <polyline points={sky.pts.map((p) => p.join(',')).join(' ')} />
+                            {sky.pts.map(([x, y], k) =>
+                              sky.big.includes(k) ? (
+                                <path
+                                  key={k}
+                                  className="sp-nick-spark"
+                                  d={sparklePath(x, y)}
+                                  style={{ animationDelay: `${(i + k) * 0.8}s` }}
+                                />
+                              ) : (
+                                <circle key={k} cx={x} cy={y} r="1.9" />
+                              )
+                            )}
+                          </svg>
+                        </div>
+
+                        <span className="sp-nick-rule" aria-hidden="true" />
+                        <p className="sp-nick-why">{clean(n.reason)}</p>
+
+                        {isAdmin && (
+                          <div className="sp-nick-admin">
+                            <span>
+                              {n.authorName ? (
+                                <>
+                                  Given by <b>{n.authorName}</b>
+                                </>
+                              ) : (
+                                'Anonymous'
+                              )}
+                            </span>
+                            <button
+                              type="button"
+                              className="sp-nick-del"
+                              onClick={() => onDeleteNickname?.(n.id)}
+                              aria-label={`Delete nickname ${n.nickname}`}
+                              title="Remove nickname"
+                            >
+                              ×
+                            </button>
+                          </div>
                         )}
-                      </svg>
-                    </span>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+
+              {nicknamePlain.length > 0 && (
+                <div className="sp-card sp-nick-card">
+                  <div className="sp-nick-list">
+                    {nicknamePlain.map((n) => (
+                      <span className="sp-nick-chip" key={n.id}>
+                        <span className="sp-nick-txt">{n.nickname}</span>
+                        {isAdmin && n.authorName && (
+                          <small className="sp-nick-by">by {n.authorName}</small>
+                        )}
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            className="sp-nick-del"
+                            onClick={() => onDeleteNickname?.(n.id)}
+                            aria-label={`Delete nickname ${n.nickname}`}
+                            title="Remove nickname"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </span>
+                    ))}
                   </div>
-                  <span className="st-nr" />
-                  <p className="st-nwy">{clean(n.reason)}</p>
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      className="st-xb st-nx"
-                      aria-label={`Delete nickname ${n.nickname}`}
-                      onClick={() => onDeleteNickname?.(n.id)}
-                    >
-                      ✕
-                    </button>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        )}
-
-        {(nicknamePlain.length > 0 || studentNicknames.length === 0) && (
-          <div className="st-nk">
-            {studentNicknames.length === 0 ? (
-              <span className="st-chip d">No nicknames yet</span>
-            ) : (
-              nicknamePlain.map((n) => (
-                <span className="st-chip n" key={n.id}>
-                  {n.nickname}
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      className="st-xb"
-                      aria-label={`Delete nickname ${n.nickname}`}
-                      onClick={() => onDeleteNickname?.(n.id)}
-                    >
-                      ✕
-                    </button>
-                  )}
-                </span>
-              ))
-            )}
-          </div>
-        )}
-
-        {currentUser ? (
-          <form className="st-c st-fm" onSubmit={handleNickSubmit}>
-            <p className="st-k">Add a nickname</p>
-            <input
-              className="st-in"
-              maxLength={40}
-              placeholder={`Give ${firstName} a nickname…`}
-              aria-label="Nickname"
-              value={nickText}
-              onChange={(e) => {
-                setNickText(e.target.value);
-                if (nickFeedback) setNickFeedback(null);
-              }}
-              required
-            />
-            <div className="st-fr2">
-              <label htmlFor="st-nw">
-                Why this nickname?<em>optional</em>
-              </label>
-              <span className={`st-nc ${NICK_REASON_MAX - nickWhy.length <= 20 ? 'warn' : ''}`}>
-                {nickWhy.length}/{NICK_REASON_MAX}
-              </span>
+                </div>
+              )}
             </div>
-            <textarea
-              id="st-nw"
-              className="st-in"
-              rows={4}
-              maxLength={NICK_REASON_MAX}
-              placeholder="Tell the story behind it: a funny moment, a habit, an inside joke…"
-              value={nickWhy}
-              onChange={(e) => {
-                setNickWhy(e.target.value);
-                if (nickFeedback) setNickFeedback(null);
-              }}
-            />
-            <button className="st-bt" type="submit" disabled={savingNick || !nickText.trim()}>
-              {savingNick ? 'Posting…' : 'Post nickname'}
-            </button>
-            <p className="st-ht">Shown without your name.</p>
-            {nickFeedback && (
-              <p className={`st-fb ${nickFeedback.type}`} role="status">
-                {nickFeedback.text}
-              </p>
-            )}
-          </form>
-        ) : (
-          <div className="st-c st-mid">
-            <p className="st-ht" style={{ marginTop: 0, marginBottom: 10 }}>
-              Log in with your batch password to give {firstName} a nickname.
-            </p>
-            <button type="button" className="st-pill-btn" onClick={onOpenLogin}>
-              Login
-            </button>
-          </div>
+          </section>
         )}
 
         {/* Send Vibes */}
@@ -1377,101 +1714,253 @@ export default function ShrutiProfile({
           <p className="st-hw st-vm">{vibeMsg}</p>
         </div>
 
-        {/* Classmate Notes & Direct Message */}
-        <h2>Classmate notes</h2>
-        {currentUser ? (
-          <div className="st-c st-fm">
-            <div className="st-fr2">
-              <span className="st-k" style={{ margin: 0 }}>
-                Signing as {currentUser.qt_emoji || '✨'} {currentUser.name}
-              </span>
-            </div>
+        {/* Classmate Notes Section (Same as StudentProfile.jsx & StudentProfile.css) */}
+        <section>
+          <h2>Classmate Notes</h2>
 
-            {!isViewingSelf && (
-              <div className="st-mode-row" role="tablist" aria-label="Note or Private Message">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={composerMode === 'note'}
-                  className={`st-mode-tab ${composerMode === 'note' ? 'on' : ''}`}
-                  onClick={() => {
-                    setComposerMode('note');
-                    setNoteFeedback(null);
-                  }}
+          {!composerOpen ? (
+            <div className="sp-pen-row">
+              <button
+                type="button"
+                className="sp-pen-btn"
+                onClick={() => {
+                  setComposerOpen(true);
+                  setComposerMode('note');
+                  setComposerFeedback(null);
+                }}
+                aria-label="Write a note or nickname"
+                title="Write a note or nickname"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
                 >
-                  ✍️ Wall Note
-                </button>
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                </svg>
+              </button>
+              {!isViewingSelf && (
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={composerMode === 'message'}
-                  className={`st-mode-tab ${composerMode === 'message' ? 'on' : ''}`}
+                  className="sp-pill-btn sp-msg-quick-btn"
                   onClick={() => {
+                    setComposerOpen(true);
                     setComposerMode('message');
-                    setNoteFeedback(null);
+                    setComposerFeedback(null);
                   }}
                 >
                   💬 Message {firstName}
                 </button>
+              )}
+            </div>
+          ) : currentUser ? (
+            <div className="sp-card sp-note-form">
+              <div className="sp-composer-head">
+                <span className="sp-lb" style={{ marginBottom: 0 }}>
+                  Signing as {currentUser.qt_emoji || '✨'} {currentUser.name}
+                </span>
+                <button
+                  type="button"
+                  className="sp-composer-close"
+                  onClick={() => {
+                    setComposerOpen(false);
+                    setComposerMode(null);
+                    setComposerFeedback(null);
+                  }}
+                  aria-label="Close"
+                >
+                  ✕
+                </button>
               </div>
-            )}
 
-            {composerMode === 'note' || isViewingSelf ? (
-              <form className="st-fm" onSubmit={handleNoteSubmit}>
-                <textarea
-                  className="st-in"
-                  maxLength={280}
-                  placeholder={`Write a yearbook memory for ${firstName}…`}
-                  aria-label="Note"
-                  value={noteText}
-                  onChange={(e) => {
-                    setNoteText(e.target.value);
-                    if (noteFeedback) setNoteFeedback(null);
-                  }}
-                  required
-                />
-                <button className="st-bt" type="submit" disabled={savingNote || !noteText.trim()}>
-                  {savingNote ? 'Posting…' : 'Post note'}
+              <div
+                className={`sp-mode-tabs ${!isViewingSelf ? 'sp-mode-tabs-3' : ''}`}
+                role="group"
+                aria-label="Choose Notes, Nicknames, or Direct Message"
+              >
+                <button
+                  type="button"
+                  className={`sp-mode-btn ${composerMode === 'note' ? 'on' : ''}`}
+                  onClick={() => handleSelectComposerMode('note')}
+                >
+                  Notes
                 </button>
-              </form>
-            ) : (
-              <form className="st-fm" onSubmit={handleMsgSubmit}>
-                <textarea
-                  className="st-in"
-                  maxLength={1000}
-                  placeholder={`Write a private message for ${firstName}’s Inbox…`}
-                  aria-label="Private message"
-                  value={msgText}
-                  onChange={(e) => {
-                    setMsgText(e.target.value);
-                    if (noteFeedback) setNoteFeedback(null);
-                  }}
-                  required
-                />
-                <button className="st-bt" type="submit" disabled={sendingMsg || !msgText.trim()}>
-                  {sendingMsg ? 'Sending…' : `Send to ${firstName}’s Inbox 📩`}
+                <button
+                  type="button"
+                  className={`sp-mode-btn ${composerMode === 'nickname' ? 'on' : ''}`}
+                  onClick={() => handleSelectComposerMode('nickname')}
+                >
+                  Nicknames
                 </button>
-              </form>
-            )}
+                {!isViewingSelf && (
+                  <button
+                    type="button"
+                    className={`sp-mode-btn ${composerMode === 'message' ? 'on' : ''}`}
+                    onClick={() => handleSelectComposerMode('message')}
+                  >
+                    💬 Message
+                  </button>
+                )}
+              </div>
 
-            {noteFeedback && (
-              <p className={`st-fb ${noteFeedback.type}`} role="status">
-                {noteFeedback.text}
-              </p>
-            )}
-          </div>
-        ) : (
-          <div className="st-c st-mid">
-            <p className="st-ht" style={{ marginTop: 0, marginBottom: 10 }}>
-              Log in with your batch password to leave a yearbook note on {firstName}’s wall.
-            </p>
-            <button type="button" className="st-pill-btn" onClick={onOpenLogin}>
-              Login
-            </button>
-          </div>
-        )}
+              {composerMode === 'note' && (
+                <form className="sp-composer-body" onSubmit={handleAddNote}>
+                  <textarea
+                    ref={noteInputRef}
+                    rows={2}
+                    autoFocus
+                    className="sp-note-input"
+                    placeholder={`Write a yearbook memory for ${firstName}…`}
+                    value={noteText}
+                    onChange={(e) => {
+                      setNoteText(e.target.value);
+                      if (composerFeedback) setComposerFeedback(null);
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    className="sp-pill-btn sp-post-btn"
+                    disabled={savingNote || !noteText.trim()}
+                  >
+                    {savingNote ? 'Posting…' : 'Post Note'}
+                  </button>
+                </form>
+              )}
 
-        <div>
+              {composerMode === 'nickname' && (
+                <form className="sp-composer-body" onSubmit={handleNicknameSubmit}>
+                  <small className="sp-anon-hint">
+                    Posted anonymously — your name will not be shown
+                  </small>
+
+                  <div className="sp-field">
+                    <div className="sp-field-row">
+                      <label className="sp-field-lb" htmlFor="sp-nick-name">
+                        Nickname
+                      </label>
+                    </div>
+                    <input
+                      id="sp-nick-name"
+                      ref={nickInputRef}
+                      type="text"
+                      maxLength={40}
+                      autoFocus
+                      className="sp-note-input sp-nick-input"
+                      placeholder={`Give ${firstName} a nickname…`}
+                      value={nicknameInput}
+                      onChange={(e) => {
+                        setNicknameInput(e.target.value);
+                        if (composerFeedback) setComposerFeedback(null);
+                      }}
+                    />
+                  </div>
+
+                  <div className="sp-field">
+                    <div className="sp-field-row">
+                      <label className="sp-field-lb" htmlFor="sp-nick-reason">
+                        Why this nickname? <em>optional</em>
+                      </label>
+                      <span
+                        className={`sp-field-count ${
+                          NICK_REASON_MAX - nicknameReason.length <= 20 ? 'warn' : ''
+                        }`}
+                      >
+                        {nicknameReason.length}/{NICK_REASON_MAX}
+                      </span>
+                    </div>
+                    <textarea
+                      id="sp-nick-reason"
+                      rows={4}
+                      maxLength={NICK_REASON_MAX}
+                      className="sp-note-input sp-nick-reason-input"
+                      placeholder="Tell the story behind it: a funny moment, a habit, an inside joke…"
+                      value={nicknameReason}
+                      onChange={(e) => {
+                        setNicknameReason(e.target.value);
+                        if (composerFeedback) setComposerFeedback(null);
+                      }}
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="sp-pill-btn sp-post-btn"
+                    disabled={savingNickname || !nicknameInput.trim()}
+                  >
+                    {savingNickname ? 'Posting…' : 'Post Nickname'}
+                  </button>
+                </form>
+              )}
+
+              {composerMode === 'message' && !isViewingSelf && (
+                <form className="sp-composer-body" onSubmit={handleSendMessageSubmit}>
+                  <small className="sp-anon-hint">
+                    Private message — delivered straight to {firstName}’s Inbox (only they can read it)
+                  </small>
+                  <textarea
+                    ref={msgInputRef}
+                    rows={3}
+                    maxLength={1000}
+                    autoFocus
+                    className="sp-note-input"
+                    placeholder={`Write a personal message for ${firstName}…`}
+                    value={messageText}
+                    onChange={(e) => {
+                      setMessageText(e.target.value);
+                      if (composerFeedback) setComposerFeedback(null);
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    className="sp-pill-btn sp-post-btn"
+                    disabled={sendingMessage || !messageText.trim()}
+                  >
+                    {sendingMessage ? 'Sending…' : `Send to ${firstName}’s Inbox 📩`}
+                  </button>
+                </form>
+              )}
+
+              {composerFeedback && (
+                <p
+                  className={`sp-nick-msg ${composerFeedback.type === 'err' ? 'err' : 'ok'}`}
+                  role="status"
+                >
+                  {composerFeedback.text}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="sp-card" style={{ textAlign: 'center', position: 'relative' }}>
+              <button
+                type="button"
+                className="sp-composer-close"
+                style={{ position: 'absolute', top: 12, right: 14 }}
+                onClick={() => setComposerOpen(false)}
+                aria-label="Close"
+              >
+                ✕
+              </button>
+              <small style={{ display: 'block', padding: '4px 18px' }}>
+                Log in with your batch password to sign {firstName}’s wall or give a nickname
+              </small>
+              <button
+                type="button"
+                className="sp-pill-btn"
+                style={{ marginTop: 10 }}
+                onClick={onOpenLogin}
+              >
+                Login
+              </button>
+            </div>
+          )}
+
           {studentNotes.map((n) => {
             const canDelete =
               currentUser &&
@@ -1479,25 +1968,37 @@ export default function ShrutiProfile({
                 String(currentUser.id) === String(person?.id) ||
                 isAdmin);
             return (
-              <div className="st-c st-nn" key={n.id}>
-                <p className="st-k">
-                  {n.emoji} {n.author || 'A classmate'}
+              <div className="sp-card" key={n.id} style={{ marginTop: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span className="sp-lb" style={{ marginBottom: 4 }}>
+                    {n.emoji} {n.author}
+                  </span>
                   {canDelete && (
                     <button
                       type="button"
-                      className="st-xb"
-                      aria-label="Delete"
                       onClick={() => onDeleteNote?.(n.id)}
+                      aria-label="Delete note"
+                      style={{
+                        background: 'none',
+                        border: 0,
+                        color: 'var(--mut)',
+                        cursor: 'pointer',
+                        fontSize: 12,
+                      }}
                     >
-                      ✕
+                      Delete
                     </button>
                   )}
-                </p>
-                <p className="st-nn-body">{n.text}</p>
+                </div>
+                <ReadMoreText
+                  text={n.text}
+                  maxWords={60}
+                  style={{ margin: 0, whiteSpace: 'pre-line' }}
+                />
               </div>
             );
           })}
-        </div>
+        </section>
 
         <footer>
           {insta && (
