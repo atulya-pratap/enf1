@@ -434,7 +434,114 @@
   font: 700 1rem/1 var(--sans);
 }
 
+/* Profile Theme Selector (above Update Your Yearbook Card) */
+.theme-picker-card {
+  margin-bottom: 22px;
+  padding: 18px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.theme-picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.theme-picker-head h4 {
+  margin: 8px 0 3px;
+  font: 800 1.15rem/1.2 var(--sans);
+}
+
+.theme-options-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.theme-opt-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.14s, border-color 0.14s, background 0.14s;
+}
+
+.theme-opt-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+}
+
+.theme-opt-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.theme-opt-btn.on {
+  border-color: var(--blue);
+  background: rgba(143, 162, 255, 0.14);
+  box-shadow: 3px 3px 0 var(--blue);
+}
+
+.theme-opt-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.theme-opt-ico {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.theme-opt-badge {
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--yellow);
+  color: #141a3c;
+  font: 800 0.7rem/1.1 var(--sans);
+}
+
+.theme-opt-state {
+  margin-left: auto;
+  font: 700 0.76rem/1 var(--sans);
+  color: var(--muted);
+}
+
+.theme-opt-btn.on .theme-opt-state {
+  color: var(--blue);
+}
+
+.theme-opt-btn strong {
+  font: 800 0.98rem/1.25 var(--sans);
+}
+
+.theme-opt-btn small {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
 @media (min-width: 600px) {
+  .theme-options-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .theme-picker-card {
+    padding: 22px;
+  }
   .edit-row {
     grid-template-columns: 1fr 1fr;
   }

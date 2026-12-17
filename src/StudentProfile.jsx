@@ -1,6 +1,11 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { flushSync } from 'react-dom';
 import ReadMoreText from './ReadMoreText.jsx';
+import {
+  getCustomThemeEntry,
+  resolveActiveProfileTheme,
+  THEME_MODES,
+} from './custom_themes/index.js';
 import './StudentProfile.css';
 
 const PROFILE_FONTS =
@@ -132,7 +137,7 @@ const getRocketGoalMessage = (goalRaw) => {
   return 'To the moon and beyond 🚀';
 };
 
-export default function StudentProfile({
+function CosmicStudentProfile({
   person,
   index,
   total,
@@ -2173,4 +2178,20 @@ export default function StudentProfile({
       )}
     </div>
   );
+}
+
+export default function StudentProfile(props) {
+  const activeMode = resolveActiveProfileTheme(props.person);
+  const customTheme = activeMode === THEME_MODES.ATULYA ? getCustomThemeEntry(props.person) : null;
+
+  if (customTheme) {
+    const CustomComponent = customTheme.Component;
+    return (
+      <Suspense fallback={<div className="sp-page" data-sp-theme={props.theme} />}>
+        <CustomComponent {...props} />
+      </Suspense>
+    );
+  }
+
+  return <CosmicStudentProfile {...props} />;
 }

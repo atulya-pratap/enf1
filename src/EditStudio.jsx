@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { getCustomThemeEntry, THEME_MODES } from './custom_themes/index.js';
 import './EditStudio.css';
 
 const clean = (v) => (v === null || v === undefined ? '' : String(v).trim());
@@ -239,6 +240,31 @@ export default function EditStudio({
   );
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState(null);
+  const [savingTheme, setSavingTheme] = useState(false);
+  const [themeError, setThemeError] = useState(null);
+
+  const customThemeEntry = useMemo(
+    () => (isTeacher ? null : getCustomThemeEntry(currentUser)),
+    [currentUser, isTeacher]
+  );
+
+  const activeProfileTheme =
+    customThemeEntry && currentUser?.profile_theme === THEME_MODES.ATULYA
+      ? THEME_MODES.ATULYA
+      : THEME_MODES.COSMIC;
+
+  const handleSelectProfileTheme = async (nextTheme) => {
+    if (!customThemeEntry || savingTheme || nextTheme === activeProfileTheme) return;
+    setSavingTheme(true);
+    setThemeError(null);
+    try {
+      await onUpdateProfile({ profile_theme: nextTheme });
+    } catch (err) {
+      setThemeError(err?.message || 'Could not update your profile theme. Please try again.');
+    } finally {
+      setSavingTheme(false);
+    }
+  };
 
   const [subForm, setSubForm] = useState({
     section: 'creative',
@@ -1060,6 +1086,77 @@ export default function EditStudio({
 
       {tab === 'edit' && !isTeacher && (
         <section className="vault-sec">
+          {customThemeEntry && (
+            <div className="theme-picker-card" aria-label="Profile Theme Selector">
+              <div className="theme-picker-head">
+                <div>
+                  <span className="chip gold-chip">✨ Custom Profile Theme</span>
+                  <h4>Choose Your Card Theme</h4>
+                  <p className="sub" style={{ marginBottom: 0 }}>
+                    Pick how classmates see your profile page when they open your card.
+                  </p>
+                </div>
+                <span className={`edit-sync-pill ${savingTheme ? 'dirty' : 'synced'}`}>
+                  {savingTheme
+                    ? '● Saving…'
+                    : activeProfileTheme === THEME_MODES.ATULYA
+                      ? '✓ Atulya Recommended'
+                      : '✓ Default Cosmic'}
+                </span>
+              </div>
+
+              <div className="theme-options-grid" role="radiogroup" aria-label="Yearbook card theme">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={activeProfileTheme === THEME_MODES.COSMIC}
+                  className={`theme-opt-btn ${activeProfileTheme === THEME_MODES.COSMIC ? 'on' : ''}`}
+                  disabled={savingTheme}
+                  onClick={() => handleSelectProfileTheme(THEME_MODES.COSMIC)}
+                >
+                  <div className="theme-opt-top">
+                    <span className="theme-opt-ico">🌌</span>
+                    <span className="theme-opt-state">
+                      {activeProfileTheme === THEME_MODES.COSMIC ? '✓ Selected' : 'Select'}
+                    </span>
+                  </div>
+                  <strong>Default Cosmic Theme</strong>
+                  <small>
+                    The classic starry JNV yearbook layout with cosmic cards &amp; music player.
+                  </small>
+                </button>
+
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={activeProfileTheme === THEME_MODES.ATULYA}
+                  className={`theme-opt-btn ${activeProfileTheme === THEME_MODES.ATULYA ? 'on' : ''}`}
+                  disabled={savingTheme}
+                  onClick={() => handleSelectProfileTheme(THEME_MODES.ATULYA)}
+                >
+                  <div className="theme-opt-top">
+                    <span className="theme-opt-ico">🎨</span>
+                    <span className="theme-opt-badge">Recommended</span>
+                    <span className="theme-opt-state">
+                      {activeProfileTheme === THEME_MODES.ATULYA ? '✓ Selected' : 'Select'}
+                    </span>
+                  </div>
+                  <strong>Atulya Recommended Theme</strong>
+                  <small>{customThemeEntry.description}</small>
+                </button>
+              </div>
+
+              {themeError && (
+                <div className="save-banner err" role="alert" style={{ marginTop: 12 }}>
+                  <div className="save-banner-body">
+                    <strong>Could not switch theme</strong>
+                    <p>{themeError}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <h3>Update Your Yearbook Card</h3>
           <p className="sub">
             Edit anything on your cosmic profile page. Leave any field blank to hide that block.
