@@ -34,14 +34,6 @@ const MISS_FRIENDS = [
     fallbackPhoto: null,
     color: 'var(--amb)',
   },
-  {
-    key: 'manali',
-    label: 'Manali',
-    match: /\bmanali\b/i,
-    initials: 'MN',
-    fallbackPhoto: null,
-    color: 'var(--teal)',
-  },
 ];
 
 const NICK_SKIES = [
@@ -1514,32 +1506,21 @@ export default function ShrutiProfile({
                         </button>
                       );
                     })}
+                    <button
+                      type="button"
+                      className="st-fr-av st-fr-plus"
+                      style={{ '--cc': 'var(--teal)' }}
+                      title="And others"
+                      aria-label="And other friends"
+                      onClick={() => onOpenPeople?.()}
+                    >
+                      +
+                    </button>
+                    <span className="st-fr-dots" aria-hidden="true">
+                      ..
+                    </span>
                   </div>
                   <p className="st-hw">{willMiss}</p>
-                </div>
-
-                <div className="st-fr-names">
-                  {missFriendProfiles.map((fr) => {
-                    const showImg = Boolean(fr.photo && !badFriendPhotos[fr.key]);
-                    return (
-                      <button
-                        key={fr.key}
-                        type="button"
-                        className="st-fr-pill"
-                        style={{ '--cc': fr.color }}
-                        onClick={() => fr.student && onOpenStudent?.(fr.student)}
-                      >
-                        <i>
-                          {showImg ? (
-                            <img src={fr.photo} alt="" />
-                          ) : (
-                            <span>{fr.initials.charAt(0)}</span>
-                          )}
-                        </i>
-                        <span>{fr.label}</span>
-                      </button>
-                    );
-                  })}
                 </div>
               </div>
             )}
