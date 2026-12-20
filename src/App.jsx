@@ -4,6 +4,8 @@ import StudentProfile from './StudentProfile.jsx';
 import TeacherProfile from './TeacherProfile.jsx';
 import LoginPage from './LoginPage.jsx';
 import { formatTeacherHonorific } from './teacherFormat.js';
+import { HomePhotos, AllPhotosPage } from './PhotoGallery.jsx';
+import { PHOTO_FOLDERS, getPhotoFolderKey } from './photoFolders.js';
 import './App.css';
 
 const EditStudio = lazy(() => import('./EditStudio.jsx'));
@@ -549,7 +551,14 @@ export default function App() {
   const isExclusive = hash === 'exclusive' || hash === 'vault/wrapped';
   const isInbox = hash === 'inbox';
   const isVault = !isExclusive && !isInbox && (hash === 'vault' || hash.startsWith('vault/'));
-  const vaultTab = hash.startsWith('vault/') ? hash.slice('vault/'.length) : 'confessions';
+  const rawVaultTab = hash.startsWith('vault/') ? hash.slice('vault/'.length) : 'confessions';
+  const vaultParts = rawVaultTab.split('/');
+  const vaultTab = vaultParts[0] || 'confessions';
+  const vaultSubmitSection = vaultTab === 'submit' && vaultParts[1] ? vaultParts[1].toLowerCase() : null;
+  const vaultSubmitFolder = vaultSubmitSection === 'photo' && vaultParts[2] ? vaultParts[2].toLowerCase() : null;
+  const isAllPhotos = hash === 'all-photos' || hash.startsWith('all-photos/');
+  const rawPhotoFolder = hash.startsWith('all-photos/') ? hash.slice('all-photos/'.length).toLowerCase() : null;
+  const activePhotoFolder = PHOTO_FOLDERS.some((f) => f.key === rawPhotoFolder) ? rawPhotoFolder : null;
   const profileSlug = isProfile ? decodeURIComponent(hash.slice('profile/'.length)) : null;
   const teacherSlug = isTeacherProfile ? decodeURIComponent(hash.slice('teacher/'.length)) : null;
   const page = isProfile
@@ -568,7 +577,7 @@ export default function App() {
                 ? 'people'
                 : hash === 'all-stories'
                   ? 'all-stories'
-                  : hash === 'all-photos'
+                  : isAllPhotos
                     ? 'all-photos'
                     : hash === 'all-creative'
                       ? 'all-creative'
@@ -983,15 +992,30 @@ export default function App() {
     );
   }, [storiesList, query]);
 
+  const photoFolderMeta = useMemo(() => {
+    return PHOTO_FOLDERS.map((folder) => {
+      const items = photosList.filter((p) => getPhotoFolderKey(p.category) === folder.key);
+      return { ...folder, items, count: items.length };
+    });
+  }, [photosList]);
+
+  const activeFolderObj = useMemo(
+    () => photoFolderMeta.find((f) => f.key === activePhotoFolder) || null,
+    [photoFolderMeta, activePhotoFolder]
+  );
+
   const filteredPhotos = useMemo(() => {
+    const base = activePhotoFolder
+      ? photosList.filter((p) => getPhotoFolderKey(p.category) === activePhotoFolder)
+      : photosList;
     const q = query.trim().toLowerCase();
-    if (!q) return photosList;
-    return photosList.filter((p) =>
-      [p.excerpt, p.title, p.category, p.author?.name].some((v) =>
+    if (!q) return base;
+    return base.filter((p) =>
+      [p.excerpt, p.title, p.category, p.author?.name, p.authorName].some((v) =>
         String(v || '').toLowerCase().includes(q)
       )
     );
-  }, [photosList, query]);
+  }, [photosList, activePhotoFolder, query]);
 
   const filteredCreative = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -1201,7 +1225,9 @@ export default function App() {
     } else if (page === 'all-stories') {
       document.title = `All Stories · ${m.brand}`;
     } else if (page === 'all-photos') {
-      document.title = `All Photos · ${m.brand}`;
+      document.title = activeFolderObj
+        ? `${activeFolderObj.label} · Photos · ${m.brand}`
+        : `All Photos · ${m.brand}`;
     } else if (page === 'all-creative') {
       document.title = `Creative Work · ${m.brand}`;
     } else {
@@ -1213,7 +1239,7 @@ export default function App() {
       l.href = FONTS;
       document.head.appendChild(l);
     }
-  }, [page, activePerson, activeTeacher, m.brand]);
+  }, [page, activePerson, activeTeacher, activeFolderObj, m.brand]);
 
   const say = useCallback((msg) => {
     setToast(msg);
@@ -2410,6 +2436,8 @@ export default function App() {
               confessions={confessionsData}
               activityLogs={activityLogs}
               initialTab={vaultTab}
+              initialSubmitSection={vaultSubmitSection}
+              initialSubmitFolder={vaultSubmitFolder}
               unreadInboxCount={unreadInboxCount}
               onOpenProfile={(student) => openProfile(student, 'vault')}
               onOpenExclusive={() => { window.location.hash = 'exclusive'; }}
@@ -2620,53 +2648,18 @@ export default function App() {
           </div>
         </main>
       ) : page === 'all-photos' ? (
-        <main className="wrap page">
-          <a href="#photos" className="btn small">← Back to magazine</a>
-          <p className="note">{`${photosList.length} campus frames`}</p>
-          <h2>Photos</h2>
-          <p className="sub">All campus corners and candid snapshots shared by the batch.</p>
-          <input
-            type="search"
-            className="search-bar"
-            placeholder="Search photos by caption or photographer…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search photos"
-          />
-          {filteredPhotos.length === 0 ? (
-            <p className="sub">No photos matched "{query}".</p>
-          ) : (
-            <div className="snaps">
-              {filteredPhotos.map((p, idx) => {
-                const caption = p.excerpt || p.title || 'campus moment';
-                return (
-                  <a className="snap" key={p.id || `${caption}-${idx}`} href="#all-photos" onClick={openPhoto(p)}>
-                    <div className={`ph ${p.color_class || 'c6'}`}>
-                      {p.image_url && (
-                        <img src={sized(p.image_url, 600)} alt={caption} loading="lazy" onError={hide} />
-                      )}
-                    </div>
-                    <span>{caption}</span>
-                    {p.author && (
-                      <div className="snap-author">
-                        <AuthorBadge
-                          author={p.author}
-                          compact
-                          onOpenProfile={(st) => openProfile(st, 'all-photos')}
-                        />
-                      </div>
-                    )}
-                  </a>
-                );
-              })}
-            </div>
-          )}
-          <div className="more">
-            <a className="btn solid" href={currentUser ? '#vault/submit' : '#login'}>
-              {currentUser ? '+ Share a Campus Photo' : 'Login to Share Photos 🔒'}
-            </a>
-          </div>
-        </main>
+        <AllPhotosPage
+          photos={filteredPhotos}
+          total={photosList.length}
+          folders={photoFolderMeta}
+          activeFolder={activeFolderObj}
+          query={query}
+          onQuery={setQuery}
+          loading={loading}
+          currentUser={currentUser}
+          onOpenPhoto={openPhoto}
+          onOpenProfile={openProfile}
+        />
       ) : page === 'all-creative' ? (
         <main className="wrap page">
           <a href="#creative" className="btn small">← Back to magazine</a>
@@ -2921,46 +2914,14 @@ export default function App() {
           </section>
 
           {/* Photos Section */}
-          <section id="photos" className="sec">
-            <div className="wrap">
-              <h2>Photos</h2>
-              <p className="sub">Campus corners and small moments we want to keep.</p>
-              <div className="snaps">
-                {photosList.slice(0, 5).map((p, idx) => {
-                  const caption = p.excerpt || p.title || 'campus moment';
-                  return (
-                    <a className="snap" key={p.id || `${caption}-${idx}`} href="#photos" onClick={openPhoto(p)}>
-                      <div className={`ph ${p.color_class || 'c6'}`}>
-                        {p.image_url && (
-                          <img src={sized(p.image_url, 600)} alt={caption} loading="lazy" onError={hide} />
-                        )}
-                      </div>
-                      <span>{caption}</span>
-                      {p.author && (
-                        <div className="snap-author">
-                          <AuthorBadge
-                            author={p.author}
-                            compact
-                            onOpenProfile={(st) => openProfile(st, 'photos')}
-                          />
-                        </div>
-                      )}
-                    </a>
-                  );
-                })}
-              </div>
-              <div className="more" style={{ gap: 12, flexWrap: 'wrap' }}>
-                <a className="btn" href="#all-photos">
-                  View all photos ({photosList.length})
-                </a>
-                {!currentUser?.isTeacher && (
-                  <a className="btn solid" href={currentUser ? '#vault/submit' : '#login'}>
-                    {currentUser ? '+ Share a Photo' : 'Login to Share 🔒'}
-                  </a>
-                )}
-              </div>
-            </div>
-          </section>
+          <HomePhotos
+            photos={photosList}
+            folders={photoFolderMeta}
+            loading={loading}
+            currentUser={currentUser}
+            onOpenPhoto={openPhoto}
+            onOpenProfile={openProfile}
+          />
 
           {/* Creative Work Section */}
           <section id="creative" className="sec">

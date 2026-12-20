@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { getCustomThemeEntry, THEME_MODES } from './custom_themes/index.js';
+import { PHOTO_FOLDERS, getPhotoFolderKey } from './photoFolders.js';
 import './EditStudio.css';
 
 const clean = (v) => (v === null || v === undefined ? '' : String(v).trim());
@@ -207,6 +208,8 @@ export default function EditStudio({
   confessions = [],
   activityLogs,
   initialTab = 'confessions',
+  initialSubmitSection = null,
+  initialSubmitFolder = null,
   unreadInboxCount = 0,
   onOpenProfile,
   onOpenExclusive,
@@ -231,6 +234,16 @@ export default function EditStudio({
       setTab('confessions');
     }
   }, [initialTab, isTeacher]);
+
+  useEffect(() => {
+    if (isTeacher || initialSubmitSection !== 'photo') return;
+    const folder = PHOTO_FOLDERS.find((f) => f.key === initialSubmitFolder) || PHOTO_FOLDERS[0];
+    setSubForm((prev) => ({
+      ...prev,
+      section: 'photo',
+      category: folder.label,
+    }));
+  }, [initialSubmitSection, initialSubmitFolder, isTeacher]);
 
   const [confessForm, setConfessForm] = useState({ title: '', message: '' });
   const [postingConfession, setPostingConfession] = useState(false);
@@ -621,7 +634,7 @@ export default function EditStudio({
                   onChange={(e) => {
                     const sec = e.target.value;
                     const defaultCat =
-                      sec === 'creative' ? 'Poem' : sec === 'story' ? 'Campus Life' : 'Campus Corner';
+                      sec === 'creative' ? 'Poem' : sec === 'story' ? 'Campus Life' : 'Campus';
                     setSubForm({ ...subForm, section: sec, category: defaultCat });
                   }}
                 >
@@ -632,14 +645,28 @@ export default function EditStudio({
               </div>
 
               <div className="field">
-                <label>Category / Tag</label>
-                <input
-                  type="text"
-                  className="edit-input"
-                  placeholder="e.g. Poem, Sketch, Hostel Stories"
-                  value={subForm.category}
-                  onChange={(e) => setSubForm({ ...subForm, category: e.target.value })}
-                />
+                <label>{subForm.section === 'photo' ? 'Photo Folder' : 'Category / Tag'}</label>
+                {subForm.section === 'photo' ? (
+                  <select
+                    className="edit-input"
+                    value={PHOTO_FOLDERS.find((f) => f.key === getPhotoFolderKey(subForm.category))?.label || 'Campus'}
+                    onChange={(e) => setSubForm({ ...subForm, category: e.target.value })}
+                  >
+                    {PHOTO_FOLDERS.map((f) => (
+                      <option key={f.key} value={f.label}>
+                        {f.icon} {f.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="text"
+                    className="edit-input"
+                    placeholder="e.g. Poem, Sketch, Hostel Stories"
+                    value={subForm.category}
+                    onChange={(e) => setSubForm({ ...subForm, category: e.target.value })}
+                  />
+                )}
               </div>
             </div>
 
