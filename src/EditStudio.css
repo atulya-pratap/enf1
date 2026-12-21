@@ -581,3 +581,137 @@
     width: auto;
   }
 }
+
+
+/* Midnight Yearbook: paste at the END of EditStudio.css and keep the old rules above it. */
+.vault-page{--gold:#e9b44c;--accent:linear-gradient(135deg,#3f51c8,#7b46c4);--hair:color-mix(in srgb,var(--ink) 13%,transparent);--glass:color-mix(in srgb,var(--card) 88%,transparent);--lift:0 18px 40px -24px rgb(10 12 40/.55);max-width:880px;margin-inline:auto}
+.vault-page :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Buttons */
+.vault-page .btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border:1px solid var(--hair);border-radius:99px;background:var(--glass);color:var(--ink);box-shadow:none;font:700 .84rem/1 var(--sans);text-decoration:none;transition:transform .15s,filter .15s}
+.vault-page .btn.small{min-height:36px;padding:0 14px}
+.vault-page .btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.vault-page .btn.solid{border-color:transparent;background:var(--accent);color:#fff}
+.vault-page .btn:disabled{opacity:.5;transform:none;cursor:not-allowed}
+
+/* Top navigation */
+.vault-page .vault-top-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.vault-page .mode-switch-pills{display:flex;order:3;width:100%;gap:4px;margin:0;padding:4px;border:1px solid var(--hair);border-radius:99px;background:var(--glass);box-shadow:none}
+.vault-page .ms-pill{flex:1;min-height:38px;padding:0 10px;border:0;border-radius:99px;background:transparent;color:var(--muted);box-shadow:none;font:700 .77rem/38px var(--sans);text-align:center;white-space:nowrap}
+.vault-page .ms-pill.on{background:var(--accent);color:#fff}
+
+/* Hero: the yearbook pass */
+.vault-page .vault-hero{margin-bottom:18px}
+.vault-page .vault-pass{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:22px;border:0;border-radius:28px;color:#fff;background:radial-gradient(circle at 90% 0,rgb(233 180 76/.4),transparent 45%),linear-gradient(140deg,#161a44,#2c2976 55%,#4b2b72);box-shadow:var(--lift)}
+.vault-page .vault-pass::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background:radial-gradient(1.4px 1.4px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 65%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 85%,#ffe7a8,transparent);background-size:140px 120px}
+.vault-page .vault-pass::after{content:"JNV";position:absolute;right:-6px;top:-10px;z-index:-1;font:900 clamp(5.5rem,24vw,10rem)/1 var(--sans);letter-spacing:-.06em;color:rgb(255 255 255/.06)}
+.vault-page .vault-pass-top{display:flex;align-items:center;gap:18px;min-width:0;padding-bottom:20px;border-bottom:2px dashed rgb(255 255 255/.22)}
+.vault-page .vault-av{width:clamp(68px,20vw,92px);height:clamp(68px,20vw,92px);border:3px solid var(--gold);outline:5px solid rgb(233 180 76/.2);background:#0f1233;color:#fff;font-size:2rem}
+.vault-page .vault-id h2{margin:10px 0 5px;color:#fff;font:800 clamp(1.35rem,5.8vw,2.1rem)/1.12 var(--sans);letter-spacing:-.03em}
+.vault-page .vault-id p{color:rgb(255 255 255/.78)}
+.vault-page .gold-chip{display:inline-block;padding:5px 11px;border:1px solid rgb(233 180 76/.5);border-radius:99px;background:rgb(233 180 76/.14);color:#ffd98a;font:600 .72rem/1.2 var(--sans)}
+.vault-page .btn.solid.vault-profile-cta{justify-self:stretch;background:#fff;color:#1c1f52}
+
+/* Tabs */
+.vault-page .vault-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:28px;padding:5px;border:1px solid var(--hair);border-radius:18px;background:var(--glass)}
+.vault-page .vault-tabs-1{grid-template-columns:1fr}
+.vault-page .vtab{min-height:46px;border:0;border-radius:13px;background:transparent;color:var(--muted);box-shadow:none;transition:background .2s,color .2s}
+.vault-page .vtab:hover{background:var(--hair)}
+.vault-page .vtab.on{background:var(--accent);color:#fff;box-shadow:0 10px 20px -12px #5a49c8}
+
+/* Headings */
+.vault-page .vault-sec h3{margin:0 0 8px;font:800 clamp(1.5rem,6vw,2rem)/1.15 var(--sans);letter-spacing:-.035em}
+.vault-page .vault-sec h3::after{content:"";display:block;width:44px;height:4px;margin-top:10px;border-radius:9px;background:var(--gold)}
+.vault-page .vault-sec .sub{max-width:60ch;margin:0 0 18px;color:var(--muted);line-height:1.6}
+.vault-page .vault-sec h4{margin:0;font:800 1.14rem/1.3 var(--sans)}
+
+/* Forms (flex, so the save bar can stick) */
+.vault-page .edit-form{display:flex;flex-direction:column;gap:18px;padding:18px;border:1px solid var(--hair);border-radius:26px;background:var(--card);box-shadow:var(--lift)}
+.vault-page .edit-row{display:grid;gap:18px}
+.vault-page .field{display:flex;flex-direction:column;gap:7px;min-width:0;margin:0}
+.vault-page .field label{margin:0;color:var(--muted);font:600 .8rem/1.35 var(--sans);letter-spacing:0;text-transform:none}
+.vault-page .field-label-row{margin:0}
+.vault-page .edit-input{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--hair);border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,var(--card));color:var(--ink);box-shadow:none;font:500 .95rem/1.5 var(--sans);transition:border-color .15s,box-shadow .15s}
+.vault-page textarea.edit-input{min-height:84px;resize:vertical}
+.vault-page .edit-input:hover{border-color:color-mix(in srgb,var(--blue) 50%,transparent)}
+.vault-page .edit-input:focus{outline:0;border-color:var(--blue);background:var(--card);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 22%,transparent)}
+.vault-page .field-hint{display:block;margin:0;color:var(--muted);font-size:.78rem}
+.vault-page .edit-sec-head{margin-top:22px;padding:2px 0 2px 14px;border:0;border-left:4px solid var(--gold)}
+.vault-page .edit-form>strong{padding-left:14px;border-left:4px solid var(--gold);color:var(--ink)!important;font:800 1.08rem/1.4 var(--sans)!important}
+.vault-page .edit-sec-head strong{display:block;color:var(--ink);font:800 1.08rem/1.4 var(--sans)}
+.vault-page .edit-sec-head small{display:block;margin-top:3px;color:var(--muted);font-size:.82rem}
+.vault-page .edit-form>.btn{min-height:50px}
+
+/* Floating save bar */
+.vault-page .edit-save-wrap{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;display:grid;gap:10px;padding:10px;border:1px solid var(--hair);border-radius:22px;background:var(--glass);backdrop-filter:blur(16px);box-shadow:0 16px 40px -14px rgb(0 0 0/.45)}
+.vault-page .edit-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.vault-page .edit-sync-pill{margin-left:auto;padding:7px 11px;border:1px solid;border-radius:99px;font:700 .72rem/1 var(--sans)}
+.vault-page .edit-sync-pill.dirty{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.vault-page .edit-sync-pill.synced{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.vault-page .save-banner{box-shadow:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border:1px solid;border-radius:14px}
+.vault-page .save-banner.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.vault-page .save-banner.err{border-color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent)}
+.vault-page .save-banner-body{flex:1;min-width:200px}
+.vault-page .save-banner-body p{margin:4px 0 0;font-size:.84rem}
+.vault-page .save-banner-actions{display:flex;align-items:center;gap:8px}
+.vault-page .save-banner-close,.vault-page .photo-help-close{display:grid;place-items:center;flex:none;width:32px;height:32px;border:1px solid var(--hair);border-radius:50%;background:var(--card);color:var(--muted)}
+
+/* Confessions */
+.vault-page .confess-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start;gap:16px;margin-top:22px}
+.vault-page .confess-card{--tint:#7f8cff;position:relative;margin:0;padding:20px;border:1px solid var(--hair);border-top:4px solid var(--tint);border-radius:20px;background:linear-gradient(180deg,color-mix(in srgb,var(--tint) 13%,var(--card)),var(--card) 75%);box-shadow:var(--lift);transform:none;line-height:1.65;overflow-wrap:anywhere}
+.vault-page .confess-card:nth-child(4n+2){--tint:#ef6fae}
+.vault-page .confess-card:nth-child(4n+3){--tint:#e9b44c}
+.vault-page .confess-card:nth-child(4n+4){--tint:#35b8a6}
+.vault-page .confess-card::before{content:"”";position:absolute;inset:auto 18px -40px auto;width:auto;height:auto;border:0;background:none;color:var(--tint);opacity:.3;font:700 6rem/1 Georgia,serif;pointer-events:none}
+.vault-page .confess-card::after{display:none}
+.vault-page .confess-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.vault-page .confess-badge{transform:none;padding:6px 11px;border-radius:99px;background:color-mix(in srgb,var(--tint) 22%,transparent);color:var(--ink);font:700 .73rem/1 var(--sans)}
+.vault-page .confess-date{color:var(--muted);font-size:.75rem}
+.vault-page .confess-body{margin:8px 0 12px;white-space:pre-line}
+.vault-page .confess-more-btn{padding:4px 0;border:0;background:none;color:var(--blue);font:700 .84rem var(--sans);text-decoration:underline}
+.vault-page .confess-foot{margin-top:10px;padding-top:10px;border-top:1px dashed var(--hair)}
+.vault-page .confess-author .hand{color:var(--tint);font:700 1.4rem/1.2 var(--hand)}
+
+/* Feed and published works */
+.vault-page .log-list{display:grid;gap:10px}
+.vault-page .log-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--hair);border-radius:16px;background:var(--glass);transition:border-color .2s}
+.vault-page .log-item:hover{border-color:var(--blue)}
+.vault-page .log-item::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 20%,transparent)}
+.vault-page .log-main{flex:1;min-width:0}
+.vault-page .log-main strong{display:block}
+.vault-page .log-main small{display:block;margin-top:3px;color:var(--muted)}
+.vault-page .log-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.vault-page .log-tags .chip{padding:4px 9px;border:0;border-radius:99px;background:var(--hair);box-shadow:none;font:600 .7rem/1.2 var(--sans)}
+
+/* Photo options */
+.vault-page .photo-option-box,.vault-page .photo-policy-note{margin:0;padding:14px;border:1px solid var(--hair);border-radius:14px;background:color-mix(in srgb,var(--blue) 7%,var(--card))}
+.vault-page .choice-pills{display:flex;flex-wrap:wrap;gap:8px}
+.vault-page .choice-pill{padding:9px 14px;border:1px solid var(--hair);border-radius:99px;background:var(--card);color:var(--ink);font:700 .8rem/1 var(--sans)}
+.vault-page .choice-pill.on{border-color:transparent;background:var(--accent);color:#fff}
+.vault-page .info-help-btn{width:22px;height:22px;padding:0;border:1px solid var(--blue);border-radius:50%;background:none;color:var(--blue);font:italic 800 .76rem/1 var(--sans)}
+
+/* Photo help modal */
+.vault-page .scrim{backdrop-filter:blur(6px)}
+.vault-page .photo-help-modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:52;display:grid;gap:14px;width:calc(100% - 28px);max-width:460px;max-height:88dvh;overflow-y:auto;padding:22px;border:1px solid var(--hair);border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px rgb(0 0 0/.65)}
+.vault-page .photo-help-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.vault-page .photo-help-head h3{margin:0;font:800 1.08rem/1.3 var(--sans)}
+.vault-page .photo-help-steps{display:grid;gap:11px;margin:0;padding:0;list-style:none;counter-reset:s;font-size:.91rem}
+.vault-page .photo-help-steps li{position:relative;min-height:24px;padding-left:36px;counter-increment:s}
+.vault-page .photo-help-steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;font:700 .74rem/24px var(--sans)}
+.vault-page .photo-help-modal a{color:var(--blue);font-weight:700;word-break:break-all}
+.vault-page .photo-help-warn,.vault-page .photo-help-example,.vault-page .photo-help-backup{padding:12px 14px;border:1px solid var(--hair);border-radius:14px;font-size:.86rem;line-height:1.5;overflow-wrap:anywhere}
+.vault-page .photo-help-warn{display:flex;gap:9px;border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.vault-page .photo-help-warn p{margin:0}
+.vault-page .photo-help-example,.vault-page .photo-help-backup{display:grid;gap:5px}
+
+@media (min-width:600px){
+.vault-page .vault-pass{padding:30px}
+.vault-page .btn.solid.vault-profile-cta{justify-self:end}
+.vault-page .vault-tabs{grid-template-columns:repeat(4,1fr)}
+.vault-page .vault-tabs-1{grid-template-columns:1fr}
+.vault-page .edit-form{padding:32px}
+.vault-page .edit-row{grid-template-columns:1fr 1fr}
+.vault-page .edit-form>.btn{align-self:flex-end;min-width:240px}
+}
+@media (min-width:760px){.vault-page .mode-switch-pills{order:0;width:auto}}
+@media (prefers-reduced-motion:reduce){.vault-page *{transition:none!important}}
