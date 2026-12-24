@@ -2053,6 +2053,7 @@ export default function App() {
       <StudentProfile
         person={activePerson}
         students={people}
+        teachers={teachers}
         index={activeProfileIndex}
         total={activeProfileList.length}
         theme={theme}
@@ -2075,6 +2076,7 @@ export default function App() {
         onToggleTheme={toggleTheme}
         onOpenMyProfile={() => currentUser && openProfile(currentUser, 'my_profile_menu')}
         onOpenStudent={(student) => openProfile(student, 'profile_friend')}
+        onOpenTeacher={(mentor) => openTeacherProfile(mentor, 'profile_mentor')}
         onOpenVault={(tabName) => {
           window.location.hash = tabName ? `vault/${tabName}` : 'vault';
         }}

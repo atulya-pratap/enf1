@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 
 const ShrutiProfile = lazy(() => import('./ShrutiProfile.jsx'));
+const PratyushProfile = lazy(() => import('./PratyushProfile.jsx'));
 
 export const THEME_MODES = {
   COSMIC: 'cosmic',
@@ -27,6 +28,16 @@ export const CUSTOM_THEMES = [
     description:
       'Swinging lanyard ID card, taped sticky note, lined Navodaya diary & starry night page crafted for Shruti.',
     Component: ShrutiProfile,
+  },
+  {
+    key: 'pratyush',
+    studentIds: ['38'],
+    studentNames: ['pratyush'],
+    label: 'Atulya Recommended Theme',
+    themeTitle: 'Midnight Ink & Courtlight Edition',
+    description:
+      'Nilgiri archive pass, Sanskari-to-Bigda dossier, trophy shelf, calligraphy quote, vinyl deck & 2 AM hostel Maggi chronicle crafted for Pratyush.',
+    Component: PratyushProfile,
   },
 ];
 
