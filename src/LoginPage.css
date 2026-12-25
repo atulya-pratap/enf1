@@ -1,0 +1,719 @@
+/* ---------- Login: the "entry pass" ---------- */
+.login-page {
+  --accent: var(--blue);
+  --on-accent: var(--on-blue);
+  --pad: 20px;
+}
+
+/* House & Faculty accents: change these if your school uses others */
+.login-page [data-house^="ara"],
+.login-page[data-house^="ara"] {
+  --accent: #2450c4;
+  --on-accent: #fff;
+}
+.login-page [data-house^="nil"],
+.login-page[data-house^="nil"] {
+  --accent: #0f7a55;
+  --on-accent: #fff;
+}
+.login-page [data-house^="shi"],
+.login-page[data-house^="shi"] {
+  --accent: #c42b3c;
+  --on-accent: #fff;
+}
+.login-page [data-house^="uda"],
+.login-page[data-house^="uda"] {
+  --accent: #f2b705;
+  --on-accent: #17130a;
+}
+.login-page [data-house="faculty"],
+.login-page[data-house="faculty"] {
+  --accent: #6d4aff;
+  --on-accent: #fff;
+}
+
+.login-page.wrap {
+  max-width: 568px;
+  margin-inline: auto;
+  padding-top: 22px;
+  padding-bottom: 48px;
+}
+
+.login-page * {
+  box-sizing: border-box;
+}
+
+.login-page button {
+  font-family: var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.login-page button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.lp-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.lp-brand-tag {
+  font: 800 0.86rem/1 var(--sans);
+  color: var(--blue);
+  letter-spacing: -0.01em;
+}
+
+.lp-back {
+  padding: 9px 15px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 700;
+  font-size: 0.82rem;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.lp-back:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.lp-back:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.lp-card {
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+/* Header with four mountain ranges, one per house */
+.lp-head {
+  position: relative;
+  overflow: hidden;
+  padding: 26px var(--pad) 68px;
+  border-radius: 22px 22px 0 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  transition: background 0.35s, color 0.25s;
+}
+
+.lp-head::before,
+.lp-head::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 56px;
+  pointer-events: none;
+}
+
+.lp-head::before {
+  background: currentColor;
+  opacity: 0.22;
+  clip-path: polygon(
+    0 70%,
+    12% 28%,
+    22% 55%,
+    37% 5%,
+    52% 58%,
+    66% 22%,
+    79% 52%,
+    90% 12%,
+    100% 45%,
+    100% 100%,
+    0 100%
+  );
+}
+
+.lp-head::after {
+  background: var(--card);
+  clip-path: polygon(
+    0 88%,
+    16% 58%,
+    29% 80%,
+    45% 48%,
+    60% 84%,
+    74% 60%,
+    86% 82%,
+    100% 62%,
+    100% 100%,
+    0 100%
+  );
+}
+
+.lp-badge {
+  display: inline-block;
+  padding: 7px 12px;
+  border: 2px solid #17130a;
+  border-radius: 8px;
+  background: #fff;
+  color: #17130a;
+  box-shadow: 3px 3px 0 #17130a;
+  font: 700 0.76rem/1 var(--sans);
+  rotate: -2deg;
+}
+
+/* Explicit specificity beats App.css `.app h2` regardless of import order */
+.login-page .lp-head .note {
+  margin: 20px 0 4px;
+  color: inherit;
+}
+
+.login-page .lp-head h2 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(2.1rem, 9vw, 2.9rem);
+  line-height: 1.05;
+}
+
+.login-page .lp-head .sub {
+  margin: 10px 0 0;
+  max-width: 44ch;
+  color: inherit;
+  opacity: 0.92;
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.lp-body {
+  padding: 8px var(--pad) 28px;
+}
+
+.lp-restoring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 36px 12px;
+  color: var(--muted);
+  font: 600 0.92rem/1.4 var(--sans);
+}
+
+.lp-spin-lg {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  color: var(--blue);
+}
+
+/* Segmented Student / Teacher Switch */
+.lp-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 24px;
+  padding: 4px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--bg2);
+}
+
+.lp-seg::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  border-radius: 9px;
+  background: var(--ink);
+  transition: transform 0.3s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.lp-seg.teacher::before {
+  transform: translateX(100%);
+}
+
+.login-page .lp-seg button {
+  position: relative;
+  min-height: 42px;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.login-page .lp-seg button[aria-selected="true"] {
+  color: var(--bg);
+}
+
+/* Step Headers */
+.lp-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font: 800 1.02rem/1.2 var(--sans);
+  color: var(--ink);
+}
+
+.lp-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.lp-num.done {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.lp-caps {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid var(--warn);
+  color: var(--warn);
+  font: 700 0.7rem/1 var(--sans);
+}
+
+.login-page .lp-link {
+  margin-left: auto;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Inputs & Side Action Buttons */
+.lp-field {
+  position: relative;
+}
+
+.login-page .lp-input {
+  width: 100%;
+  height: 54px;
+  margin: 0;
+  padding: 0 76px 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: 600 1rem var(--sans);
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.login-page .lp-input::placeholder {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.login-page .lp-input:focus {
+  outline: none;
+  box-shadow: 4px 4px 0 var(--accent);
+  transform: translate(-2px, -2px);
+}
+
+.login-page .lp-side {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg2);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.login-page .lp-side:hover {
+  border-color: var(--ink);
+}
+
+/* House Filter Chips */
+.lp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.login-page .lp-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.78rem;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.login-page .lp-chip:hover {
+  transform: translateY(-1px);
+}
+
+.lp-chip i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.login-page .lp-chip.on {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Roster List */
+.lp-count {
+  margin: 14px 2px 6px;
+  color: var(--muted);
+  font: 600 0.78rem var(--sans);
+}
+
+.lp-list {
+  display: grid;
+  grid-auto-rows: max-content;
+  gap: 6px;
+  max-height: 318px;
+  overflow-y: auto;
+  padding: 7px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg2);
+  scrollbar-width: thin;
+}
+
+.login-page .lp-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.login-page .lp-row:hover,
+.login-page .lp-row:focus-visible {
+  border-color: var(--ink);
+  box-shadow: inset 6px 0 0 var(--accent);
+}
+
+/* Layered Avatar (guarantees initial/emoji renders immediately under image) */
+.lp-av-stack {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg2);
+  color: var(--ink);
+}
+
+.lp-av-fallback {
+  position: relative;
+  z-index: 1;
+  line-height: 1;
+  user-select: none;
+}
+
+.lp-av-img {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.lp-av-img.is-loaded {
+  opacity: 1;
+}
+
+.lp-av {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 2.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg2);
+  font: 800 1.05rem var(--sans);
+}
+
+.lp-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.lp-meta strong,
+.lp-meta small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lp-meta strong {
+  font: 700 0.96rem/1.3 var(--sans);
+  color: var(--ink);
+}
+
+.lp-meta small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.lp-arrow {
+  color: var(--muted);
+  font-size: 1.4rem;
+}
+
+.lp-skel {
+  height: 62px;
+  border-radius: 12px;
+  background: var(--card);
+  animation: lp-pulse 0.8s ease-in-out infinite alternate;
+}
+
+.lp-empty {
+  padding: 26px 12px;
+  text-align: center;
+  color: var(--muted);
+  font: 600 0.9rem var(--sans);
+}
+
+.lp-empty p {
+  margin: 0 0 8px;
+}
+
+/* The ID card that appears once you pick your name */
+.lp-id {
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 5px 5px 0 var(--accent);
+  animation: lp-in 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.lp-id-top {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 17px 14px 9px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 0.8rem var(--sans);
+}
+
+.lp-id-top::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 7px;
+  border-radius: 9px;
+  background: var(--card);
+}
+
+.lp-id-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+
+.lp-photo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 88px;
+  height: 108px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--bg2);
+  font: 800 2.1rem var(--sans);
+}
+
+.lp-id-info {
+  min-width: 0;
+}
+
+.lp-id-info h3 {
+  margin: 0 0 10px;
+  font: 800 1.3rem/1.2 var(--sans);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.lp-id-info dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+}
+
+.lp-id-info dt {
+  color: var(--muted);
+  font: 600 0.72rem var(--sans);
+}
+
+.lp-id-info dd {
+  margin: 1px 0 0;
+  font: 700 0.9rem var(--sans);
+  color: var(--ink);
+}
+
+/* Tear line between "who you are" and "prove it" */
+.lp-tear {
+  position: relative;
+  margin: 28px calc(-1 * var(--pad));
+  border-top: 2px dashed var(--line);
+}
+
+.lp-tear::before,
+.lp-tear::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.lp-tear::before {
+  left: -14px;
+  clip-path: inset(0 0 0 50%);
+}
+
+.lp-tear::after {
+  right: -14px;
+  clip-path: inset(0 50% 0 0);
+}
+
+.login-err {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 2px solid var(--red);
+  border-radius: 12px;
+  background: rgba(217, 45, 58, 0.1);
+  color: var(--red);
+  font: 700 0.88rem/1.4 var(--sans);
+  animation: lp-shake 0.35s;
+}
+
+.login-page .lp-submit {
+  width: 100%;
+  min-height: 58px;
+  margin-top: 20px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 5px 5px 0 var(--ink);
+  font-weight: 800;
+  font-size: 1.04rem;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.35s, color 0.25s;
+}
+
+.login-page .lp-submit:hover:enabled {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.login-page .lp-submit:active:enabled {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.login-page .lp-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.lp-spin {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 9px;
+  vertical-align: -3px;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: lp-spin 0.7s linear infinite;
+}
+
+@keyframes lp-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(-2deg) scale(0.96);
+  }
+}
+
+@keyframes lp-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes lp-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes lp-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (min-width: 600px) {
+  .login-page {
+    --pad: 34px;
+  }
+  .lp-head {
+    padding-top: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

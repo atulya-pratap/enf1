@@ -234,52 +234,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .submit b{display:block;font:800 1.4rem/1.15 var(--sans);letter-spacing:-.03em}
 .submit span{display:block;margin:6px 0 18px;color:var(--muted)}
 
-/* ---------- Student Login Page ---------- */
-.login-page{padding-top:22px}
-.login-page .btn.small{margin-bottom:22px}
-.login-card{position:relative;padding:36px 18px 26px;background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink)}
-.login-card .sticker{top:-14px;left:18px}
-.login-form{display:grid;gap:16px}
+/* ---------- Shared Form Field Label ---------- */
 .field label{display:block;margin-bottom:7px;font:700 .78rem/1 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.login-input{margin:0 !important}
-
-.search-input-wrap{position:relative;display:flex;align-items:center}
-.search-input-wrap .login-input{padding-right:42px}
-.search-clear-btn{position:absolute;right:10px;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--bg2);color:var(--muted);font:700 1rem/1 var(--sans);transition:background .15s,color .15s}
-.search-clear-btn:hover{background:var(--ink);color:var(--bg)}
-
-.roster-houses{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.roster-box{border:1.5px solid var(--line);border-radius:14px;background:var(--bg2);overflow:hidden}
-.roster-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--card);border-bottom:1px solid var(--line);font:600 .78rem/1.2 var(--sans);color:var(--muted)}
-.roster-reset{border:0;padding:0;background:transparent;color:var(--blue);font:700 .76rem/1 var(--sans);text-decoration:underline}
-
-.roster-pick{max-height:270px;overflow-y:auto;display:grid;gap:6px;padding:8px;scrollbar-width:thin}
-.roster-hint{margin:12px;text-align:center;color:var(--muted);font-size:.9rem}
-.roster-empty{display:grid;place-items:center;gap:6px;padding:14px}
-.roster-item{display:flex;align-items:center;gap:12px;width:100%;padding:9px 11px;border:1.5px solid transparent;border-radius:11px;background:var(--card);text-align:left;transition:border-color .14s ease,transform .14s ease,background .14s ease}
-.roster-item:hover{border-color:var(--blue);transform:translateY(-1px)}
-.roster-item.on{border-color:var(--blue);background:var(--bg);box-shadow:0 4px 12px -6px rgba(35,56,208,.35)}
-.roster-av{width:36px;height:36px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--bg2);border:1.5px solid var(--line);font-size:1.15rem;line-height:1;flex-shrink:0}
-.roster-av img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
-.roster-meta{flex:1;min-width:0}
-.roster-meta strong{display:block;font:700 .94rem/1.2 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.roster-meta small{display:block;color:var(--muted);font-size:.77rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.roster-check{padding:4px 9px;border-radius:99px;background:var(--blue);color:var(--on-blue);font:700 .72rem/1 var(--sans);flex-shrink:0}
-
-.selected-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg2);border:1.5px solid var(--blue);border-radius:13px}
-.sel-av{width:46px;height:46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--blue);color:var(--on-blue);font:800 1.2rem/1 var(--sans);flex-shrink:0;border:2px solid var(--ink)}
-.sel-av img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
-.sel-info{flex:1;min-width:0}
-.selected-banner strong{display:block;font:700 .95rem/1.2 var(--sans)}
-.selected-banner small{display:block;color:var(--muted);font-size:.82rem}
-.sel-change-btn{padding:6px 11px;border:1.5px solid var(--ink);border-radius:99px;background:var(--card);font:700 .74rem/1 var(--sans);flex-shrink:0}
-.sel-change-btn:hover{background:var(--ink);color:var(--bg)}
-
-.pass-wrap{position:relative;display:flex;align-items:center}
-.pass-wrap input{padding-right:74px}
-.pass-eye{position:absolute;right:10px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg2);font:700 .75rem/1 var(--sans)}
-.login-err{margin:0;padding:11px 14px;border-radius:10px;background:rgba(217,45,58,.14);border:1.5px solid var(--red);color:var(--red);font:600 .88rem/1.4 var(--sans)}
-.login-submit{width:100%;margin-top:4px}
 
 /* ---------- Shared Workspace Top Switcher & Filter Pills ---------- */
 .vault-top-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
@@ -316,7 +272,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (min-width:600px){
   .people,.snaps{grid-template-columns:repeat(3,1fr)}
   .minis{grid-template-columns:1fr 1fr}
-  .login-card{padding:40px 28px 32px}
 }
 @media (min-width:720px){
   .bar nav{display:flex}
@@ -329,7 +284,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
 
-/* ---------- Teachers Section in #people & Login Role Switch ---------- */
+/* ---------- Teachers Section in #people ---------- */
 .people-filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -381,33 +336,4 @@ button{font:inherit;color:inherit;cursor:pointer}
   font: 700 0.68rem/1 var(--sans);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-}
-
-.role-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-.role-tab {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  background: var(--bg2);
-  color: var(--ink);
-  font: 700 0.88rem/1 var(--sans);
-  box-shadow: 2px 2px 0 var(--ink);
-  transition: transform 0.15s, background 0.15s;
-}
-
-.role-tab.on {
-  background: var(--blue);
-  color: var(--on-blue);
-}
-
-.role-tab:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--ink);
 }
